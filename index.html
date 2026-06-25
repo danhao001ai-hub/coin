@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>一枚作弊的硬币 · 企业家资产配置工坊</title>
+<style>
+  :root{
+    --navy:#104FA3; --blue:#1E5FEA; --bronze:#AA8B78; --bronzed:#8A6A52; --gold:#C9A063;
+    --red:#C0392B; --green:#1E874B; --ink:#1F2A37; --sub:#5A6B82; --mut:#8A98AC;
+    --line:#E1E8F2; --bg:#F4F7FB; --tintb:#EAF0FB; --tintr:#FBF1EF; --tintg:#E8F5EE;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--ink);}
+  .app{max-width:460px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+  header{background:var(--navy);color:#fff;padding:14px 18px 12px;}
+  header .ttl{font-size:16px;font-weight:800;letter-spacing:.5px;}
+  header .sub{font-size:11.5px;opacity:.85;margin-top:2px;}
+  .dots{display:flex;gap:3px;margin-top:10px;}
+  .dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22);}
+  .dot.on{background:var(--gold);}
+  .dot.lose{background:var(--red);}
+  main{flex:1;padding:18px 18px 28px;}
+  .step{display:none;animation:fade .25s ease;}
+  .step.on{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  h2{font-size:20px;margin:2px 0 6px;font-weight:800;}
+  .lead{font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.55;}
+  .card{border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:13px;background:#fff;}
+  .card.tint{background:var(--tintb);border-color:#D5E0F2;}
+  .rule{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:9px 0;line-height:1.4;}
+  .rule .ic{flex:none;width:22px;height:22px;border-radius:6px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .rule b{color:var(--navy);}
+  .btn{display:block;width:100%;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;transition:.12s;font-family:inherit;}
+  .btn:active{transform:scale(.985);}
+  .btn-primary{background:var(--navy);color:#fff;}
+  .btn-gold{background:var(--gold);color:#3a2c10;}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy);}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+  /* game */
+  .hud{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;}
+  .hud .round{font-size:13px;color:var(--sub);font-weight:700;}
+  .hud .round b{color:var(--navy);font-size:15px;}
+  .bal{text-align:center;margin:6px 0 4px;}
+  .bal .v{font-size:42px;font-weight:800;color:var(--navy);line-height:1;transition:color .2s;}
+  .bal .v.up{color:var(--green);} .bal .v.down{color:var(--red);}
+  .bal .k{font-size:11.5px;color:var(--mut);margin-top:3px;}
+  .coin{width:96px;height:96px;border-radius:50%;margin:8px auto 4px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;
+    background:radial-gradient(circle at 35% 30%, #d8b56b, var(--gold) 60%, #b08a3e);box-shadow:0 4px 14px rgba(176,138,62,.35);border:3px solid #e7cf95;}
+  .coin.flip{animation:flip .5s ease;}
+  @keyframes flip{0%{transform:rotateY(0) scale(1);}50%{transform:rotateY(540deg) scale(1.12);}100%{transform:rotateY(1080deg) scale(1);}}
+  .flash{text-align:center;font-size:15px;font-weight:800;min-height:22px;margin:2px 0 8px;}
+  .flash.win{color:var(--green);} .flash.lose{color:var(--red);}
+  .side-pick{display:flex;gap:10px;margin:4px 0 12px;}
+  .side{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;font-weight:800;font-size:16px;color:var(--sub);transition:.12s;background:#fff;}
+  .side small{display:block;font-size:10.5px;font-weight:600;margin-top:2px;opacity:.8;}
+  .side.sel{border-color:var(--navy);background:var(--tintb);color:var(--navy);}
+  .side.tails.sel{border-color:var(--bronze);background:#F6F1EB;color:var(--bronzed);}
+  .betlbl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;margin:2px 0 4px;}
+  .betlbl .amt{color:var(--navy);font-weight:800;font-size:15px;}
+  input[type=range]{width:100%;height:30px;accent-color:var(--navy);}
+  .quick{display:flex;gap:7px;margin:8px 0 14px;}
+  .quick button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 0;font-size:13px;font-weight:800;color:var(--navy);cursor:pointer;font-family:inherit;}
+  .quick button.allin{color:var(--red);border-color:#EBC4BD;}
+  .quick button:active{transform:scale(.97);}
+  .log{margin-top:14px;}
+  .log .row{display:flex;justify-content:space-between;font-size:12px;padding:5px 2px;border-bottom:1px dashed var(--line);color:var(--sub);}
+  .log .row b{font-weight:700;}
+  .log .row .w{color:var(--green);} .log .row .l{color:var(--red);}
+  /* survey */
+  .q{font-size:15px;font-weight:800;margin:16px 0 3px;}
+  .qhint{font-size:11.5px;color:var(--mut);margin:0 0 9px;}
+  .yn{display:flex;gap:10px;}
+  .yn button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:12px;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit;}
+  .yn button.sel{border-color:var(--navy);background:var(--tintb);color:var(--navy);}
+  .yn button.sel.no{border-color:var(--bronze);background:#F6F1EB;color:var(--bronzed);}
+  .autotag{display:inline-block;font-size:10px;font-weight:700;color:var(--bronzed);background:#F6F1EB;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:1px;}
+  /* result + aggregate */
+  .verdict{border-radius:13px;padding:16px;color:#fff;text-align:center;margin-bottom:14px;}
+  .verdict.bust{background:var(--red);} .verdict.top{background:var(--green);} .verdict.mid{background:var(--navy);}
+  .verdict .big{font-size:30px;font-weight:800;}
+  .verdict .lbl{font-size:12.5px;opacity:.9;margin-top:2px;}
+  .verdict .msg{font-size:13px;margin-top:8px;line-height:1.5;opacity:.96;}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px;text-align:center;}
+  .stat .v{font-size:21px;font-weight:800;color:var(--navy);}
+  .stat .v.red{color:var(--red);} .stat .v.green{color:var(--green);} .stat .v.bronze{color:var(--bronzed);}
+  .stat .k{font-size:10.5px;color:var(--sub);margin-top:2px;line-height:1.25;}
+  .secttl{font-size:13.5px;font-weight:800;margin:18px 0 8px;color:var(--navy);}
+  .note{font-size:11px;color:var(--mut);line-height:1.5;margin-top:10px;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(31,42,55,.95);color:#fff;font-size:13px;padding:10px 18px;border-radius:22px;opacity:0;transition:.25s;pointer-events:none;z-index:9;}
+  .toast.on{opacity:1;}
+  .foot{font-size:10.5px;color:var(--mut);text-align:center;padding:6px 0 16px;}
+  .link{color:var(--navy);font-weight:700;text-decoration:underline;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="ttl">一枚「作弊」的硬币</div>
+    <div class="sub">企业家资产配置工坊 · 暖场实验</div>
+    <div class="dots" id="dots"></div>
+  </header>
+  <main>
+
+    <!-- STEP 1: intro -->
+    <section class="step on" id="s-intro">
+      <h2>规则很简单</h2>
+      <p class="lead">这是一枚<b>对你有利</b>的硬币。读完规则，点开始。</p>
+      <div class="card tint">
+        <div class="rule"><span class="ic">¥</span><div>起始资金 <b>¥100</b>。</div></div>
+        <div class="rule"><span class="ic">%</span><div>硬币<b>正面概率 60%</b>、反面 40%——这是<b>明确告诉你</b>的。</div></div>
+        <div class="rule"><span class="ic">15</span><div>共 <b>15 次</b>机会。每次自己决定：押<b>正/反</b>、押多少。</div></div>
+        <div class="rule"><span class="ic">±</span><div>押对赢、押错输，<b>输赢金额 = 下注额</b>。</div></div>
+        <div class="rule"><span class="ic">!</span><div>余额归零 = <b>破产</b>，游戏提前结束。</div></div>
+      </div>
+      <p class="lead" style="text-align:center">目标：15 次结束时，<b>余额最多</b>。</p>
+      <button class="btn btn-primary" onclick="startGame()">开始游戏</button>
+    </section>
+
+    <!-- STEP 2: game -->
+    <section class="step" id="s-game">
+      <div class="hud">
+        <div class="round">第 <b id="rd">1</b> / 15 次</div>
+        <div class="round">正面概率 <b>60%</b></div>
+      </div>
+      <div class="bal"><div class="v" id="balv">¥100</div><div class="k">当前余额</div></div>
+      <div class="coin" id="coin">?</div>
+      <div class="flash" id="flash">选择押注方向与金额，投掷硬币</div>
+
+      <div class="side-pick">
+        <div class="side sel" id="sideH" onclick="pickSide('H')">正面<small>60% 概率</small></div>
+        <div class="side tails" id="sideT" onclick="pickSide('T')">反面<small>40% 概率</small></div>
+      </div>
+
+      <div class="betlbl"><span>下注比例 <span id="betpct">20%</span></span><span class="amt" id="betamt">¥20</span></div>
+      <input type="range" id="slider" min="0" max="100" value="20" oninput="onSlide()">
+      <div class="quick">
+        <button onclick="setPct(10)">10%</button>
+        <button onclick="setPct(25)">25%</button>
+        <button onclick="setPct(50)">50%</button>
+        <button class="allin" onclick="setPct(100)">All-in</button>
+      </div>
+      <button class="btn btn-gold" id="flipBtn" onclick="flip()">投掷硬币</button>
+
+      <div class="log" id="log"></div>
+    </section>
+
+    <!-- STEP 3: survey -->
+    <section class="step" id="s-survey">
+      <h2>3 个小问题</h2>
+      <p class="lead">凭你刚才的真实感受作答，提交后能看到<b>全场所有人</b>的结果。</p>
+
+      <div class="card">
+        <div class="q">① 你最终的余额是多少？</div>
+        <div class="qhint">已自动记录</div>
+        <div style="font-size:28px;font-weight:800;color:var(--navy)" id="q1bal">¥100</div>
+      </div>
+
+      <div class="q">② 赢得多的时候，你是否<b>主动降低</b>了下注比例？</div>
+      <div class="qhint">直觉作答即可</div>
+      <div class="yn" data-q="reduced"><button onclick="ans(this,'reduced',true)">是</button><button class="no" onclick="ans(this,'reduced',false)">否</button></div>
+
+      <div class="q">③ 余额很少时，你是否 <b>all-in</b> 过？<span class="autotag" id="tag3">系统：—</span></div>
+      <div class="qhint">已替你预选，可改</div>
+      <div class="yn" data-q="allin"><button onclick="ans(this,'allin',true)">是</button><button class="no" onclick="ans(this,'allin',false)">否</button></div>
+
+      <div class="q">④ 是否出现过「<b>输一局就会全部输光</b>」的下注？<span class="autotag" id="tag4">系统：—</span></div>
+      <div class="qhint">即押上了全部或几乎全部余额</div>
+      <div class="yn" data-q="wipeout"><button onclick="ans(this,'wipeout',true)">是</button><button class="no" onclick="ans(this,'wipeout',false)">否</button></div>
+
+      <div class="q">⑤ 你是否觉得结果「<b>不太像随机</b>」？</div>
+      <div class="qhint">比如总觉得在连输、或该出正面了</div>
+      <div class="yn" data-q="nonrandom"><button onclick="ans(this,'nonrandom',true)">是</button><button class="no" onclick="ans(this,'nonrandom',false)">否</button></div>
+
+      <button class="btn btn-primary" id="submitBtn" style="margin-top:18px" onclick="submitAll()">提交并查看全场结果</button>
+      <p class="note">系统会自动记录：是否破产、最长连败次数、是否押过反面（仅用于全场汇总，不单独提问）。</p>
+    </section>
+
+    <!-- STEP 4: result + aggregate -->
+    <section class="step" id="s-result">
+      <div class="verdict mid" id="verdict">
+        <div class="big" id="vbig">¥100</div>
+        <div class="lbl">你的最终余额</div>
+        <div class="msg" id="vmsg"></div>
+      </div>
+
+      <div class="secttl">你这一局</div>
+      <div class="statgrid" id="myStats"></div>
+
+      <div class="secttl">全场结果 <span style="font-size:11px;color:var(--mut);font-weight:600" id="nLabel"></span></div>
+      <div class="statgrid" id="aggStats"></div>
+      <div class="note" id="aggNote"></div>
+
+      <button class="btn btn-ghost" style="margin-top:16px" onclick="refreshAgg()">刷新全场结果</button>
+      <div class="foot">华泰证券 · 企业家资产配置工坊　|　示意实验，仅作教学</div>
+    </section>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG（部署时填写；留空=纯单机本地模式） ============ */
+const CONFIG = {
+  SUPABASE_URL: "",        // 例: https://xxxx.supabase.co
+  SUPABASE_ANON_KEY: "",   // 例: eyJhbGciOi...
+  TABLE: "coin_results",
+  SESSION: "default"       // 同一场活动用同一个标签，多场活动改这里即可隔离
+};
+/* =================================================================== */
+
+const START=100, ROUNDS=15, P_HEADS=0.60, MINBAL=1;
+let state;
+
+function resetState(){
+  state={ bal:START, round:0, side:'H', pct:20, bets:[], over:false,
+          survey:{reduced:null, allin:null, wipeout:null, nonrandom:null} };
+}
+function $(id){return document.getElementById(id);}
+function show(id){document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800);}
+function yuan(v){return '¥'+Math.round(v).toLocaleString('en-US');}
+
+function buildDots(){const d=$('dots');d.innerHTML='';for(let i=0;i<ROUNDS;i++){const s=document.createElement('div');s.className='dot';s.id='dot'+i;d.appendChild(s);}}
+
+function startGame(){ resetState(); buildDots(); renderGame(); show('s-game'); }
+
+function pickSide(s){ state.side=s; $('sideH').classList.toggle('sel',s==='H'); $('sideT').classList.toggle('sel',s==='T'); }
+function setPct(p){ state.pct=p; $('slider').value=p; onSlide(); }
+function onSlide(){ state.pct=parseInt($('slider').value,10); renderBet(); }
+function curBet(){ return Math.max(0, Math.round(state.bal*state.pct/100)); }
+function renderBet(){
+  $('betpct').textContent=state.pct+'%';
+  const amt=curBet();
+  $('betamt').textContent=yuan(amt);
+  $('flipBtn').disabled = amt<1;
+}
+function renderGame(){
+  $('rd').textContent=Math.min(state.round+1,ROUNDS);
+  const bv=$('balv'); bv.textContent=yuan(state.bal); bv.className='v';
+  // keep slider within affordable; default 20 each round
+  renderBet();
+  renderLog();
+}
+function renderLog(){
+  const L=$('log'); L.innerHTML='';
+  state.bets.slice().reverse().forEach(b=>{
+    const row=document.createElement('div'); row.className='row';
+    row.innerHTML='<span>第'+b.round+'次 · 押'+(b.side==='H'?'正':'反')+' '+b.pct+'%</span>'+
+      '<span><b class="'+(b.win?'w':'l')+'">'+(b.win?'+':'−')+yuan(b.amount)+'</b> → '+yuan(b.after)+'</span>';
+    L.appendChild(row);
+  });
+}
+
+function flip(){
+  if(state.over) return;
+  const amt=curBet(); if(amt<1){toast('请提高下注比例');return;}
+  const coin=$('coin'); coin.classList.remove('flip'); void coin.offsetWidth; coin.classList.add('flip');
+  $('flipBtn').disabled=true;
+  const outcome = Math.random()<P_HEADS ? 'H':'T';
+  setTimeout(()=>{
+    const win = (outcome===state.side);
+    state.bal = win ? state.bal+amt : state.bal-amt;
+    state.round++;
+    state.bets.push({round:state.round, side:state.side, pct:state.pct, amount:amt, outcome:outcome, win:win, after:state.bal});
+    coin.textContent = outcome==='H' ? '正':'反';
+    coin.style.background = outcome==='H'
+      ? 'radial-gradient(circle at 35% 30%, #5b8be8, #1E5FEA 60%, #104FA3)'
+      : 'radial-gradient(circle at 35% 30%, #d8b56b, #AA8B78 60%, #8A6A52)';
+    const fl=$('flash'); fl.className='flash '+(win?'win':'lose');
+    fl.textContent = (outcome==='H'?'正面':'反面')+' · '+(win?('押对，+'+yuan(amt)):('押错，−'+yuan(amt)));
+    const bv=$('balv'); bv.textContent=yuan(state.bal); bv.className='v '+(win?'up':'down');
+    const dot=$('dot'+(state.round-1)); if(dot) dot.className='dot '+(win?'on':'lose');
+    renderLog();
+    const bankrupt = state.bal<MINBAL;
+    if(bankrupt || state.round>=ROUNDS){ setTimeout(endGame, 650); }
+    else { setTimeout(()=>{ $('rd').textContent=state.round+1; renderBet(); coin.style.background=''; coin.textContent='?'; fl.className='flash'; fl.textContent='下一次：选方向与金额，投掷'; bv.className='v'; }, 700); }
+  }, 480);
+}
+
+/* ---- derive auto facts ---- */
+function facts(){
+  const f={ bankrupt:state.bal<MINBAL, final:Math.round(state.bal),
+            allin:false, wipeout:false, tails:false, maxLose:0 };
+  let streak=0;
+  state.bets.forEach(b=>{
+    if(b.side==='T') f.tails=true;
+    if(b.pct>=99){ f.allin=true; f.wipeout=true; }
+    if(!b.win){ streak++; f.maxLose=Math.max(f.maxLose,streak); } else streak=0;
+  });
+  return f;
+}
+
+function endGame(){
+  state.over=true;
+  const f=facts();
+  // prefill survey
+  $('q1bal').textContent=yuan(f.final);
+  $('tag3').textContent='系统：'+(f.allin?'是':'否');
+  $('tag4').textContent='系统：'+(f.wipeout?'是':'否');
+  preAns('allin', f.allin); preAns('wipeout', f.wipeout);
+  show('s-survey');
+}
+
+function preAns(q,val){ const wrap=document.querySelector('[data-q="'+q+'"]'); ans(wrap.children[val?0:1], q, val); }
+function ans(btn,q,val){
+  state.survey[q]=val;
+  const wrap=btn.parentElement;
+  [...wrap.children].forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel'); if(!val) btn.classList.add('no');
+}
+
+async function submitAll(){
+  const s=state.survey;
+  if(s.reduced===null||s.allin===null||s.wipeout===null||s.nonrandom===null){ toast('请把 4 个问题都选一下'); return; }
+  const f=facts();
+  const row={ session:CONFIG.SESSION, final_balance:f.final, bankrupt:f.bankrupt,
+    max_lose_streak:f.maxLose, bet_on_tails:f.tails,
+    reduced_when_winning:s.reduced, went_allin:s.allin, one_bet_wipeout:s.wipeout, felt_nonrandom:s.nonrandom,
+    bets:state.bets };
+  myRow=row;
+  $('submitBtn').disabled=true; $('submitBtn').textContent='提交中…';
+  await postRow(row);
+  renderResult(f);
+  await refreshAgg();
+  show('s-result');
+  $('submitBtn').disabled=false; $('submitBtn').textContent='提交并查看全场结果';
+}
+
+let myRow=null;
+function renderResult(f){
+  const v=$('verdict'), big=$('vbig'), msg=$('vmsg');
+  big.textContent=yuan(f.final);
+  if(f.bankrupt){ v.className='verdict bust'; msg.textContent='你破产了——60% 胜率的好牌，也能输光。问题往往不在「押什么」，而在「押多少」。'; }
+  else if(f.final>=200){ v.className='verdict top'; msg.textContent='翻倍以上！但留意：是稳扎稳打，还是赌赢了一两把大的？'; }
+  else { v.className='verdict mid'; msg.textContent='活到了最后。守住，本身就是一种胜利。'; }
+  $('myStats').innerHTML=
+    stat(yuan(f.final),'最终余额', f.bankrupt?'red':(f.final>=200?'green':''))+
+    stat(f.bankrupt?'是':'否','是否破产', f.bankrupt?'red':'green')+
+    stat(f.maxLose+' 次','最长连败', f.maxLose>=4?'red':'')+
+    stat(f.allin?'有':'无','是否 all-in', f.allin?'red':'green');
+}
+function stat(v,k,cls){ return '<div class="stat"><div class="v '+(cls||'')+'">'+v+'</div><div class="k">'+k+'</div></div>'; }
+
+/* ---------- Supabase ---------- */
+function cloudOn(){ return CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY; }
+async function postRow(row){
+  if(!cloudOn()){ localStore(row); return; }
+  try{
+    const r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/'+CONFIG.TABLE, {
+      method:'POST',
+      headers:{ 'apikey':CONFIG.SUPABASE_ANON_KEY, 'Authorization':'Bearer '+CONFIG.SUPABASE_ANON_KEY,
+                'Content-Type':'application/json', 'Prefer':'return=minimal' },
+      body:JSON.stringify(row) });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+  }catch(e){ localStore(row); toast('云端提交失败，已记到本机'); }
+}
+function localStore(row){ const k='coin_local_'+CONFIG.SESSION; const a=JSON.parse(localStorage.getItem(k)||'[]'); a.push(row); localStorage.setItem(k,JSON.stringify(a)); }
+async function fetchRows(){
+  if(cloudOn()){
+    try{
+      const url=CONFIG.SUPABASE_URL+'/rest/v1/'+CONFIG.TABLE+'?select=final_balance,bankrupt,max_lose_streak,bet_on_tails,felt_nonrandom&session=eq.'+encodeURIComponent(CONFIG.SESSION);
+      const r=await fetch(url,{headers:{'apikey':CONFIG.SUPABASE_ANON_KEY,'Authorization':'Bearer '+CONFIG.SUPABASE_ANON_KEY}});
+      if(r.ok) return {rows:await r.json(), cloud:true};
+    }catch(e){}
+  }
+  const k='coin_local_'+CONFIG.SESSION; return {rows:JSON.parse(localStorage.getItem(k)||'[]'), cloud:false};
+}
+async function refreshAgg(){
+  const {rows,cloud}=await fetchRows();
+  const n=rows.length;
+  $('nLabel').textContent = n? ('· 共 '+n+' 人'):'';
+  if(!n){ $('aggStats').innerHTML=''; $('aggNote').textContent='暂无数据。'; return; }
+  const bust=rows.filter(r=>r.bankrupt).length;
+  const dbl=rows.filter(r=>r.final_balance>=200).length;
+  const tails=rows.filter(r=>r.bet_on_tails).length;
+  const nonr=rows.filter(r=>r.felt_nonrandom).length;
+  const med=median(rows.map(r=>r.final_balance));
+  const avgLose=(rows.reduce((s,r)=>s+(r.max_lose_streak||0),0)/n);
+  $('aggStats').innerHTML=
+    stat(pct(bust,n),'破产占比','red')+
+    stat(pct(dbl,n),'翻倍占比','green')+
+    stat(yuan(med),'中位余额','')+
+    stat(pct(tails,n),'押过反面','bronze')+
+    stat(pct(nonr,n),'觉得不随机','bronze')+
+    stat(avgLose.toFixed(1)+' 次','平均最长连败','');
+  $('aggNote').textContent = cloud
+    ? '数据来自全场所有手机的真实提交（实时）。'
+    : '（未配置云端，当前仅统计本机数据；部署并填入 Supabase 后即为全场汇总。）';
+}
+function pct(a,b){ return b? Math.round(a*100/b)+'%':'0%'; }
+function median(arr){ const a=arr.slice().sort((x,y)=>x-y); const m=Math.floor(a.length/2); return a.length%2? a[m]:(a[m-1]+a[m])/2; }
+
+/* init */
+resetState(); buildDots(); renderBet();
+</script>
+</body>
+</html>
